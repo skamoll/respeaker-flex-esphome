@@ -14,3 +14,10 @@ voice_assistant:
         event: esphome.tts_text
         data:
           text: !lambda return x;
+
+micro_wake_word:
+  microphone:
+    # The XVF3800 package sets 1. On the Flex the ASR beam peaks near -29 dBFS
+    # on a voice at 1 m even with ASR output gain 8, and "Hey Jarvis" fired
+    # about 1 time in 3 (2026-11-30). 4 (+12 dB) is the core value of the Lite.
+    gain_factor: 4

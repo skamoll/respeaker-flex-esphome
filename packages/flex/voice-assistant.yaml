@@ -1,0 +1,16 @@
+# =============================================================================
+# reSpeaker Flex XVF3800 satellite — voice assistant additions
+#
+# esphome.tts_text: the text of each reply, so Home Assistant can say it on
+# another speaker with that speaker's own TTS format. Replaying the
+# esphome.tts_uri file does not work on Google Cast: it is a 48 kHz mono FLAC
+# stream with no length in its header, and the Cast receiver stays silent
+# (measured 2026-11-30).
+# =============================================================================
+
+voice_assistant:
+  on_tts_start:
+    - homeassistant.event:
+        event: esphome.tts_text
+        data:
+          text: !lambda return x;

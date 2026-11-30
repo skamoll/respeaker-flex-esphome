@@ -15,3 +15,4 @@ packages:
   hardware: !include ../../packages/flex/hardware.yaml
   voice_assistant: !include ../../packages/xvf3800/voice-assistant.yaml
   leds: !include ../../packages/flex/leds.yaml
+  flex_voice_assistant: !include ../../packages/flex/voice-assistant.yaml

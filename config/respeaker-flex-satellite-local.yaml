@@ -2,7 +2,7 @@
 substitutions:
   name: respeaker-flex-assistant
   friendly_name: reSpeaker Flex Assistant
-  flex_ref: flex
+  flex_ref: main
 
 packages:
   respeaker_flex: !include common/respeaker-flex-satellite-base.yaml

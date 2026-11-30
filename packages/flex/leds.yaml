@@ -1,0 +1,12 @@
+# =============================================================================
+# reSpeaker Flex XVF3800 satellite — LED stubs
+#
+# The Flex has no LED ring. The core and the XVF3800 packages call these
+# scripts, so they exist and do nothing.
+# =============================================================================
+
+script:
+  - id: control_leds
+    then: []
+  - id: control_leds_volume_changed
+    then: []

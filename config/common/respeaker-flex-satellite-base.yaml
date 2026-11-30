@@ -1,0 +1,17 @@
+# =============================================================================
+# reSpeaker Flex XVF3800 voice satellite — common base
+#
+# The voice satellite core, then the Flex packages. The XVF3800 voice
+# assistant package is shared: the Flex has the same DSP. The XVF3800 LED and
+# timer-animation packages are left out, because the Flex has no LED ring.
+# =============================================================================
+
+packages:
+  core_base: !include ../../packages/core/base.yaml
+  core_voice_assistant: !include ../../packages/core/voice-assistant.yaml
+  core_media_player: !include ../../packages/core/media-player.yaml
+  core_timers_alarm: !include ../../packages/core/timers-alarm.yaml
+  base: !include ../../packages/flex/base.yaml
+  hardware: !include ../../packages/flex/hardware.yaml
+  voice_assistant: !include ../../packages/xvf3800/voice-assistant.yaml
+  leds: !include ../../packages/flex/leds.yaml

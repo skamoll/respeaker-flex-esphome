@@ -401,6 +401,10 @@ bool RespeakerXVF3800::read_mute_status(bool &muted) {
 }
 
 void RespeakerXVF3800::write_mute_status(bool value) {
+  // On the Flex X0D30 is the amplifier SD/FAULT line, not a mic mute.
+  if (this->flex_board_) {
+    return;
+  }
   uint8_t payload[] = {GPO_SERVICER_RESID, GPO_SERVICER_RESID_GPO_WRITE_VALUE, 2, 30, (uint8_t)(value ? 1 : 0)};
   
   ESP_LOGD(TAG, "Writing mute status %s to GPIO 30: [0x%02X, 0x%02X, 0x%02X, %d, %d]", 
@@ -575,6 +579,10 @@ bool RespeakerXVF3800::xmos_write_bytes(uint8_t resid, uint8_t cmd, const uint8_
 }
 
 void RespeakerXVF3800::set_led_ring(uint32_t *rgb_array) {
+  // The Flex has no ring, and X0D33 leaves the board on the mic FPC.
+  if (this->flex_board_) {
+    return;
+  }
   // The YAML animation interval calls this 20 times a second whether the frame
   // changed or not. Skip the bus when it did not, except for the one settle
   // re-send. An unpowered ring needs no re-send.
@@ -622,6 +630,9 @@ void RespeakerXVF3800::set_led_ring(uint32_t *rgb_array) {
 }
 
 bool RespeakerXVF3800::set_led_power_(bool on) {
+  if (this->flex_board_) {
+    return true;
+  }
   const LedPower target = on ? LedPower::ON : LedPower::OFF;
   if (this->led_power_ == target) {
     return true;
@@ -735,6 +746,11 @@ void MuteSwitch::update() {
   // quiet window is over instead; the fixed name keeps one pending retry.
   if (const uint32_t wait = this->parent_->led_quiet_remaining_ms(); wait > 0) {
     this->set_timeout("led_quiet", wait, [this]() { this->update(); });
+    return;
+  }
+
+  // On the Flex the switch is a software state: X0D30 is not a mic mute there.
+  if (this->parent_->is_flex_board()) {
     return;
   }
 

@@ -21,6 +21,7 @@ CODEOWNERS = ["@formatBCE"]
 
 # Configuration keys
 CONF_MUTE_SWITCH = "mute_switch"
+CONF_BOARD = "board"
 CONF_DFU_VERSION = "dfu_version"
 CONF_LED_BEAM_SENSOR = "led_beam_sensor"
 CONF_MUTE_BUTTON = "mute_button"
@@ -99,6 +100,11 @@ CONFIG_SCHEMA = cv.Schema({
         MuteButtonBinarySensor,
         icon="mdi:microphone-off",
     ).extend(cv.polling_component_schema("50ms")),
+    # usb_4mic: reSpeaker XVF3800 USB 4-Mic Array (LED ring on X0D33, mic mute on X0D30).
+    # flex: reSpeaker Flex. No LED ring, and X0D30/X0D31 drive the amplifier,
+    # so the component never writes them: LED frames are dropped and the mute
+    # switch only keeps its state (the YAML mutes the microphone instead).
+    cv.Optional(CONF_BOARD, default="usb_4mic"): cv.one_of("usb_4mic", "flex", lower=True),
     cv.GenerateID(CONF_RAW_DATA_ID): cv.declare_id(cg.uint8),
     cv.Optional(CONF_FIRMWARE): cv.All(
                 {
@@ -164,6 +170,7 @@ async def to_code(config):
     var = cg.new_Pvariable(config[CONF_ID])
     await cg.register_component(var, config)
     await i2c.register_i2c_device(var, config)
+    cg.add(var.set_flex_board(config[CONF_BOARD] == "flex"))
         
     # Set up mute switch if configured
     if CONF_MUTE_SWITCH in config:

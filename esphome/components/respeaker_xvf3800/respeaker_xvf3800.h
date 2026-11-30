@@ -240,6 +240,9 @@ class RespeakerXVF3800 : public i2c::I2CDevice, public Component {
 #endif
 
   void set_reset_pin(GPIOPin *reset_pin) { reset_pin_ = reset_pin; }
+  // reSpeaker Flex: no LED ring, and the GPOs of the USB board drive the amplifier.
+  void set_flex_board(bool flex) { this->flex_board_ = flex; }
+  bool is_flex_board() const { return this->flex_board_; }
 
   void set_firmware_bin(const uint8_t *data, const uint32_t len) {
     this->firmware_bin_ = data;
@@ -378,6 +381,7 @@ class RespeakerXVF3800 : public i2c::I2CDevice, public Component {
   // Every frame the DSP sends to the ring can show a wrong colour (issue #115),
   // so a frame is re-sent only once, LED_FRAME_SETTLE_MS after it stops
   // changing, to repair a frame that a glitch left on the ring.
+  bool flex_board_{false};
   uint32_t last_led_frame_[12]{};
   bool led_frame_valid_{false};
   bool led_frame_settled_{false};

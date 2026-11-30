@@ -1,0 +1,20 @@
+# Local build of the Flex satellite from this checkout (for development).
+substitutions:
+  name: respeaker-flex-assistant
+  friendly_name: reSpeaker Flex Assistant
+
+packages:
+  respeaker_flex: !include common/respeaker-flex-satellite-base.yaml
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+api:
+  encryption:
+    key: !secret api_key
+
+ota:
+  - platform: esphome
+    id: ota_esphome
+    password: !secret ota_password

@@ -8,7 +8,7 @@ supports the reSpeaker XVF3800 USB 4-Mic Array only
 > **Status: first hardware boot OK (2026-11-30).** On a Flex that ran upstream
 > (DSP 1.0.9), the factory config flashed Seeed's DSP 1.0.4 over I2C in 43 s;
 > the AIC3104 codec answers on the XIAO I2C bus; Wi-Fi and the Home Assistant
-> API reconnected with the same entities. Audio (wake word, TTS) is not tested yet.
+> API reconnected with the same entities. Wake word, the voice pipeline and the TTS stream work (2026-11-30); speaker output not heard yet (no speaker connected).
 
 ## What is different on the Flex
 
@@ -49,7 +49,7 @@ or X0D33, and drops LED frames.
 ## First test checklist
 
 - [x] Log shows the XVF3800 version 1.0.4 and `DSP Status: OK`.
-- [ ] Wake word triggers (I2S clocks run with the ESP32 as master).
+- [x] Wake word triggers (ESP32 as I2S secondary; ASR output gain 8).
 - [ ] TTS plays on the JST speaker. If silent, check the amplifier lines X0D30/X0D31.
 - [x] `aic3104` codec answers on I2C (output gain works).
 - [ ] What the mute button GPI reads on the Flex (Improv BLE authorizer).

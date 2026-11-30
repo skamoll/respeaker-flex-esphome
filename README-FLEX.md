@@ -54,6 +54,31 @@ or X0D33, and drops LED frames.
 - [x] `aic3104` codec answers on I2C (output gain works).
 - [ ] What the mute button GPI reads on the Flex (Improv BLE authorizer).
 
+## Measured on hardware (2026-11-30)
+
+- **DSP route must be "ASR to STT and wake word"** (the Flex default here). With
+  "Comms to STT", the wake word fires but STT gets no speech: the comms output
+  carries nothing useful on the Seeed Flex firmware.
+- **Wake word**: with this route, "Okay Nabu" fired 3 of 3 for a Spanish
+  speaker; "Hey Jarvis" fired about 1 in 3 or less.
+- Levels: ASR output gain 8 and micro_wake_word gain_factor 4.
+- **Reply on another speaker**: the `esphome.tts_uri` file (48 kHz mono FLAC
+  stream, no length in the header) is silent on Google Cast. Use the
+  `esphome.tts_text` event of this fork and `tts.speak` on that speaker:
+
+```yaml
+triggers:
+  - trigger: event
+    event_type: esphome.tts_text
+actions:
+  - action: tts.speak
+    target:
+      entity_id: tts.home_assistant_cloud
+    data:
+      media_player_entity_id: media_player.your_speaker
+      message: "{{ trigger.event.data.text }}"
+```
+
 ## Open questions
 
 - I2S clocks: measured on hardware. With the ESP32 as primary the samples

@@ -34,7 +34,7 @@ esphome:
   name_add_mac_suffix: true
 
 dashboard_import:
-  package_import_url: github://formatBCE/Respeaker-ESPHome-integration/config/common/respeaker-flex-satellite-base.yaml@${respeaker_lite_ref}
+  package_import_url: github://skamoll/respeaker-flex-esphome/config/common/respeaker-flex-satellite-base.yaml@${flex_ref}
   import_full_config: false
 
 wifi:

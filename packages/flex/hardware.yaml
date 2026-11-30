@@ -291,7 +291,7 @@ select:
     id: dsp_route
     optimistic: true
     restore_value: yes
-    initial_option: "Comms to STT, ASR to wake word"
+    initial_option: "ASR to STT and wake word"
     entity_category: config
     icon: "mdi:call-split"
     options:

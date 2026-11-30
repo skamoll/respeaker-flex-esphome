@@ -15,8 +15,8 @@ supports the reSpeaker XVF3800 USB 4-Mic Array only
 | | USB 4-Mic Array (upstream) | Flex (this fork) |
 | --- | --- | --- |
 | XIAO pins (I2S 7/8/43/44, I2C 5/6, XVF3800 at `0x2C`) | same | same |
-| XMOS I2S firmware | formatBCE build, I2S **master** | Seeed Flex build, I2S **slave** |
-| ESP32-S3 I2S mode | secondary | **primary** |
+| XMOS I2S firmware | formatBCE build, I2S master | Seeed Flex build; drives the clocks too (measured), despite the "slave" name |
+| ESP32-S3 I2S mode | secondary | secondary |
 | DSP firmware update | automatic over I2C (formatBCE 1.0.9) | automatic over I2C (Seeed Flex 1.0.4) |
 | LED ring (X0D33 power) | 12 LEDs | none: LED scripts are stubs |
 | X0D30 | mic mute | **amplifier SD/FAULT**: never written |
@@ -56,5 +56,5 @@ or X0D33, and drops LED frames.
 
 ## Open questions
 
-- Whether the XVF3800 in slave mode needs MCLK from the ESP32 (GPIO9). Seeed's
-  Arduino examples set no MCLK pin, so this fork sets none.
+- I2S clocks: measured on hardware. With the ESP32 as primary the samples
+  drift (both sides clock the bus); as secondary they are clean. No MCLK pin.

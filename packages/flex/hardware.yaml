@@ -4,8 +4,9 @@
 # Copy of packages/xvf3800/hardware.yaml, changed for the Flex:
 # - Seeed's Flex I2S firmware is an I2S slave, so the ESP32-S3 is the I2S
 #   master (i2s_mode: primary). The pins are the same as on the USB board.
-# - No automatic DSP firmware flash. Flash the Seeed firmware
-#   (respeaker_flex_i2s_c48k2ch_v1.0.4.bin) once over USB with dfu-util.
+# - The DSP firmware is Seeed's Flex build (respeaker_flex_i2s_c48k2ch_v1.0.4.bin),
+#   flashed over I2C by the component when the running version differs, for
+#   example on a Flex that upstream flashed with the USB board build 1.0.9.
 # - X0D30 is the amplifier SD/FAULT line on the Flex, not a mic mute. The
 #   component runs with board: flex and never writes it; the mute switch mutes
 #   the ESPHome microphone instead.
@@ -199,6 +200,12 @@ respeaker_xvf3800:
               sound_file: "factory_reset_confirmed_sound"
           - lambda: id(factory_reset_phase) = 2;
           - script.execute: control_leds
+  firmware:
+    url: https://github.com/skamoll/respeaker-flex-esphome/raw/${flex_ref}/respeaker_flex_i2s_c48k2ch_v1.0.4.bin
+    version: "1.0.4"
+    md5: 50f5d409d022d2cfc884679599b698d7
+    on_error:
+      - lambda: id(dsp_status).publish_state("Update failed");
 
 globals:
   # Mute button hold: 0 = none, 1 = warning (10 s), 2 = confirmed (22 s).

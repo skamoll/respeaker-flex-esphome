@@ -1,12 +1,154 @@
 # =============================================================================
-# reSpeaker Flex XVF3800 satellite — LED stubs
+# reSpeaker Flex XVF3800 satellite — 6x WS2812B status LEDs on XIAO GPIO1 (D0)
 #
-# The Flex has no LED ring. The core and the XVF3800 packages call these
-# scripts, so they exist and do nothing.
+# External 6x WS2812B 10mm mini-PCBs wired to XIAO ESP32-S3:
+#   - 5V  -> 5V rail (never 12V)
+#   - GND -> GND
+#   - D0 (GPIO1) -> Din (LED 1 -> ... -> LED 6)
+# X0D33 on the XVF3800 is still never touched (board: flex).
 # =============================================================================
+
+light:
+  - platform: esp32_rmt_led_strip
+    id: status_leds
+    name: "Status LEDs"
+    pin: GPIO1
+    num_leds: 6
+    rgb_order: GRB
+    chipset: WS2812
+    default_transition_length: 150ms
+    restore_mode: ALWAYS_OFF
+    effects:
+      - pulse:
+          name: "Pulse"
+          transition_length: 400ms
+          update_interval: 400ms
+          min_brightness: 15%
+          max_brightness: 100%
+      - addressable_scan:
+          name: "Scan"
+          move_interval: 90ms
+          scan_width: 2
+      - addressable_rainbow:
+          name: "Rainbow"
+          speed: 10
+          width: 6
+
+globals:
+  - id: led_force_update
+    type: bool
+    restore_value: no
+    initial_value: 'false'
 
 script:
   - id: control_leds
-    then: []
+    mode: single
+    then:
+      - lambda: |-
+          static bool last_respeaker_failed = false;
+          static bool last_wifi_connected = false;
+          static bool last_api_connected = false;
+          static int last_voice_phase = -1;
+          static bool last_timer_ringing = false;
+          static bool last_timer_active = false;
+          static bool last_improv_ble = false;
+          static bool last_init_progress = false;
+          static bool last_mic_muted = false;
+
+          bool respeaker_failed = id(respeaker).is_failed();
+          bool wifi_connected = id(wifi_id).is_connected();
+          bool api_connected = id(api_id).is_connected();
+          int voice_phase = id(voice_assistant_phase);
+          bool new_timer_ringing = id(timer_ringing).state;
+          bool improv_ble = id(improv_ble_in_progress);
+          bool init_progress = id(init_in_progress);
+          id(check_if_timers_active).execute();
+          bool timer_active = id(is_timer_active);
+          bool mic_muted = id(mic_mute_switch).state;
+
+          bool needs_update = (
+            respeaker_failed != last_respeaker_failed ||
+            wifi_connected != last_wifi_connected ||
+            api_connected != last_api_connected ||
+            voice_phase != last_voice_phase ||
+            new_timer_ringing != last_timer_ringing ||
+            timer_active != last_timer_active ||
+            improv_ble != last_improv_ble ||
+            init_progress != last_init_progress ||
+            mic_muted != last_mic_muted
+          );
+          bool force = id(led_force_update);
+          id(led_force_update) = false;
+          if (!needs_update && !force) return;
+
+          last_respeaker_failed = respeaker_failed;
+          last_wifi_connected = wifi_connected;
+          last_api_connected = api_connected;
+          last_voice_phase = voice_phase;
+          last_timer_ringing = new_timer_ringing;
+          last_timer_active = timer_active;
+          last_improv_ble = improv_ble;
+          last_init_progress = init_progress;
+          last_mic_muted = mic_muted;
+
+          auto set_led = [](float r, float g, float b, float brightness, const char *effect) {
+            auto call = id(status_leds).turn_on();
+            call.set_rgb(r, g, b);
+            call.set_brightness(brightness);
+            call.set_effect(effect);
+            call.perform();
+          };
+
+          if (respeaker_failed) {
+            set_led(1.0f, 0.0f, 0.0f, 0.45f, "Pulse");
+          } else if (improv_ble) {
+            set_led(0.0f, 0.4f, 1.0f, 0.40f, "Pulse");
+          } else if (init_progress) {
+            set_led(1.0f, 1.0f, 1.0f, 0.30f, "Scan");
+          } else if (!wifi_connected || !api_connected) {
+            set_led(1.0f, 0.35f, 0.0f, 0.40f, "Pulse");
+          } else if (new_timer_ringing) {
+            set_led(0.0f, 1.0f, 0.7f, 0.50f, "Pulse");
+          } else if (voice_phase == ${voice_assist_waiting_for_command_phase_id} ||
+                     voice_phase == ${voice_assist_listening_for_command_phase_id}) {
+            set_led(0.0f, 0.7f, 1.0f, 0.45f, "none");
+          } else if (voice_phase == ${voice_assist_thinking_phase_id}) {
+            set_led(0.6f, 0.2f, 1.0f, 0.45f, "Scan");
+          } else if (voice_phase == ${voice_assist_replying_phase_id}) {
+            set_led(0.0f, 1.0f, 0.5f, 0.45f, "Pulse");
+          } else if (voice_phase == ${voice_assist_error_phase_id}) {
+            set_led(1.0f, 0.0f, 0.0f, 0.45f, "Pulse");
+          } else if (voice_phase == ${voice_assist_not_ready_phase_id}) {
+            set_led(1.0f, 0.5f, 0.0f, 0.30f, "none");
+          } else if (timer_active) {
+            set_led(0.0f, 0.8f, 0.6f, 0.25f, "none");
+          } else if (mic_muted) {
+            set_led(1.0f, 0.0f, 0.0f, 0.25f, "none");
+          } else {
+            id(status_leds).turn_off().perform();
+          }
+
   - id: control_leds_volume_changed
-    then: []
+    mode: restart
+    then:
+      - lambda: |-
+          if (!id(external_media_player).is_ready()) return;
+          bool is_muted = id(external_media_player).is_muted();
+          float vol = id(external_media_player).volume;
+          auto *strip = static_cast<esphome::light::AddressableLight *>(id(status_leds).get_output());
+          if (strip == nullptr) return;
+          strip->all() = esphome::Color::BLACK;
+          if (is_muted || vol <= 0.0f) {
+            (*strip)[0] = esphome::Color(100, 0, 0);
+          } else {
+            int lit = static_cast<int>(std::round(vol * 6.0f));
+            if (lit < 1) lit = 1;
+            for (int i = 0; i < lit && i < 6; i++) {
+              (*strip)[i] = esphome::Color(0, 110, 140);
+            }
+          }
+          strip->schedule_show();
+      - delay: 1200ms
+      - lambda: |-
+          id(led_force_update) = true;
+      - script.execute: control_leds

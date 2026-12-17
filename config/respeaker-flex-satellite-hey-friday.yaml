@@ -1,0 +1,8 @@
+# Factory Flex firmware with the additional on-device activation phrase.
+packages:
+  flex_factory: !include respeaker-flex-satellite-factory.yaml
+
+micro_wake_word:
+  models:
+    - id: hey_friday
+      model: https://raw.githubusercontent.com/joshuaboniface/Custom_V2_MicroWakeWords/213372f75cb24456c484e2fd172f61ef9911b606/models/hey_friday/hey_friday.json

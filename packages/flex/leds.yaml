@@ -29,6 +29,19 @@ light:
           name: "Scan"
           move_interval: 90ms
           scan_width: 2
+      - addressable_lambda:
+          name: "Spin"
+          update_interval: 60ms
+          lambda: |-
+            // Head goes round the ring with a two-LED fading tail.
+            static uint8_t head = 0;
+            const int n = it.size();
+            Color c = current_color;
+            it.all() = Color::BLACK;
+            it[head] = c;
+            it[(head + n - 1) % n] = c * 110;
+            it[(head + n - 2) % n] = c * 35;
+            head = (head + 1) % n;
       - addressable_rainbow:
           name: "Rainbow"
           speed: 10
@@ -104,7 +117,7 @@ script:
           } else if (improv_ble) {
             set_led(0.0f, 0.4f, 1.0f, 0.40f, "Pulse");
           } else if (init_progress) {
-            set_led(1.0f, 1.0f, 1.0f, 0.30f, "Scan");
+            set_led(1.0f, 1.0f, 1.0f, 0.30f, "Spin");
           } else if (!wifi_connected || !api_connected) {
             set_led(1.0f, 0.35f, 0.0f, 0.40f, "Pulse");
           } else if (new_timer_ringing) {
@@ -113,7 +126,7 @@ script:
                      voice_phase == ${voice_assist_listening_for_command_phase_id}) {
             set_led(0.0f, 0.7f, 1.0f, 0.45f, "none");
           } else if (voice_phase == ${voice_assist_thinking_phase_id}) {
-            set_led(0.6f, 0.2f, 1.0f, 0.45f, "Scan");
+            set_led(0.6f, 0.2f, 1.0f, 0.45f, "Spin");
           } else if (voice_phase == ${voice_assist_replying_phase_id}) {
             set_led(0.0f, 1.0f, 0.5f, 0.45f, "Pulse");
           } else if (voice_phase == ${voice_assist_error_phase_id}) {
